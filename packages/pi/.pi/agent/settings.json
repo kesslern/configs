@@ -1,0 +1,20 @@
+{
+  "lastChangelogVersion": "1.8.0",
+  "theme": "dark",
+  "packages": [
+    "npm:pi-lens",
+    "npm:pi-web-access",
+    "npm:billion-context",
+    "npm:pi-sidebar-tui",
+    "npm:pi-subagentura",
+    "npm:teach-me"
+  ],
+  "defaultProvider": "strata-kadabra",
+  "defaultModel": "Qwen 3.8 Flash Next",
+  "hideThinkingBlock": true,
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.1",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-subagentura\",\"scope\":\"user\"}": "4.4.0"
+  }
+}

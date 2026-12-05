@@ -11,6 +11,7 @@
 - **terminal** — zsh (oh-my-zsh, candy theme), tmux, kitty, dircolors
 - **ssh** — SSH client config with host aliases
 - **sqlite** — column-mode output by default
+- **pi** — pi coding agent config: settings, custom providers/models, and custom skills (ketch); `auth.json`, the managed install, and runtime state are intentionally untracked
 - **utils** — small scripts in `~/.bin`: `urlencode`, `urldecode`, `hex2dec`, `dec2hex`, `hex2binary`, `chrome-remote-debug`, `24-bit-color-test.sh`
 
 ## Shell Features

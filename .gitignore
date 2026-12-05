@@ -1,1 +1,3 @@
 dotfiles/*
+# track the pi package even though global gitignore excludes .pi/
+!packages/pi/.pi/
