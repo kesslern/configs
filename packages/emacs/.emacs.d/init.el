@@ -216,9 +216,35 @@
 ;;; Completion Stack
 ;; -------------------------------------------------------------------
 
+(defun my/vertico-enter-directory (&optional arg)
+  "Enter the selected directory candidate inside the minibuffer.
+Like `vertico-directory-enter', but also covers the plain `find-file' case
+where `vertico--base' is empty (a single path component), which is what made
+RET hand the directory back to `find-file' and open a Dired buffer. Falls
+back to `vertico-exit' for non-directory candidates; exits with the current
+input when prefix ARG is given."
+  (interactive "P")
+  (if (and (not arg) (>= vertico--index 0) (eq 'file (vertico--metadata-get 'category)))
+      (let* ((cand (vertico--candidate))
+             (path (cond
+                    ((string-suffix-p "/" cand) cand)
+                    ((and (vertico--remote-p cand) (string-suffix-p ":" cand)) cand)
+                    ((file-directory-p (expand-file-name cand)) (concat cand "/")))))
+        (if path
+            (progn
+              (delete-minibuffer-contents)
+              (insert (replace-regexp-in-string "/[^/|:]+/\\.\\./\\'" "/" path)))
+          (vertico-exit arg)))
+    (vertico-exit arg)))
+
 (use-package vertico
   :init
-  (vertico-mode 1))
+  (vertico-mode 1)
+  :config
+  ;; RET on a directory candidate stays in the minibuffer instead of
+  ;; completing it, which would open the directory in a buffer (Dired).
+  (require 'vertico-directory)
+  (keymap-set vertico-map "RET" #'my/vertico-enter-directory))
 
 (use-package orderless
   :custom
@@ -484,6 +510,37 @@ With no region this calls `indent-for-tab-command', so
   :load-path "lisp"
   :mode "\\.asm\\'")
 
+;; Project files sidebar (C-c p i). Code lives in lisp/project-sidebar.el.
+;; Hooks are installed by that file (`my-project-sidebar-install-hooks') instead of a
+;; `:hook' block here: use-package autoloads a hooked symbol, and loading the file
+;; creates a buffer, which fires buffer-list-update-hook during the load and re-enters
+;; the autoload (Recursive load).
+(use-package project-sidebar
+  :ensure nil
+  :load-path "lisp"
+  :bind ("C-c p i" . my/project-sidebar))
+
+;; -------------------------------------------------------------------
+;;; Pi Bridge
+;; -------------------------------------------------------------------
+
+;; Run the Pi harness inside Emacs. It can answer questions about the live
+;; config (C-c P k), edit init.el (C-c P m), and apply the elisp blocks it
+;; emits (C-c P e). See PI_BRIDGE.md for the contract it works under and
+;; lisp/pi.el for the commands.
+(defvar my/emacs-config-dir
+  (file-name-directory (file-chase-links (or load-file-name buffer-file-name)))
+  "Git-tracked config directory, resolved through the ~/.emacs.d symlink.")
+
+(use-package pi
+  :ensure nil
+  :load-path "lisp"
+  :init
+  (require 'pi)
+  :bind ("C-c P" . pi-prefix-map)
+  :custom
+  (pi/config-dir my/emacs-config-dir))
+
 ;; -------------------------------------------------------------------
 ;;; Custom File
 ;; -------------------------------------------------------------------
@@ -493,4 +550,3 @@ With no region this calls `indent-for-tab-command', so
 
 (provide 'init)
 
-;;; init.el ends here
